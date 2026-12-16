@@ -1,0 +1,13 @@
+# Native test build of the engine (g++ cpp/ds_core.cpp -o ds_cli)
+ds_cli
+ds_cli.exe
+*.o
+
+# Editor / OS clutter
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# build/ds_core.js is committed on purpose: it is the compiled C++ engine the
+# page loads, so the site works right after cloning without installing Emscripten.

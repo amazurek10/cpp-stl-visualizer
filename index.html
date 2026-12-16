@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C++ STL Visualizer</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">{ }</span>
+      <span>C++ STL Visualizer</span>
+    </div>
+    <div class="topbar-right">
+      <span id="engineBadge" class="engine-badge">loading engine…</span>
+      <button id="settingsBtn" class="icon-btn" title="Customize" aria-label="Customize">⚙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- Structure picker -->
+    <nav id="sidebar" class="sidebar" aria-label="Data structures"></nav>
+
+    <!-- Visualization -->
+    <main class="main">
+      <section id="dsHeader" class="card ds-header"></section>
+
+      <section class="card stage-card">
+        <div class="stage-toolbar">
+          <div class="toolbar-left">
+            <button id="randomBtn" class="btn">Random fill</button>
+            <button id="clearBtn" class="btn ghost">Clear</button>
+            <button id="resetBtn" class="btn ghost">Reset</button>
+          </div>
+          <div id="stats" class="stats"></div>
+        </div>
+
+        <div id="stage" class="stage" aria-live="polite"></div>
+
+        <div class="caption">
+          <span id="captionKind" class="kind-badge">ready</span>
+          <span id="captionNote" class="caption-note"></span>
+        </div>
+
+        <div class="player">
+          <button id="pFirst" class="icon-btn" title="First step">⏮</button>
+          <button id="pPrev" class="icon-btn" title="Previous step (←)">◀</button>
+          <button id="pPlay" class="icon-btn play" title="Play / pause (Space)">▶</button>
+          <button id="pNext" class="icon-btn" title="Next step (→)">▶|</button>
+          <button id="pLast" class="icon-btn" title="Skip to the end">⏭</button>
+          <span id="pCounter" class="counter">step 0 / 0</span>
+          <label class="speed">
+            speed
+            <input id="speedInline" type="range" min="60" max="1500" step="20" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card bottom-card">
+        <div class="tabs">
+          <button class="tab active" data-tab="program">Your program</button>
+          <button class="tab" data-tab="log">Log</button>
+          <button id="copyBtn" class="btn ghost small">Copy code</button>
+        </div>
+        <div id="programPane" class="program-pane">
+          <div class="pane">
+            <div class="pane-label">Code</div>
+            <pre id="programView" class="code program"></pre>
+          </div>
+          <div class="pane">
+            <div class="pane-label">Output <span>(what the program prints when it runs)</span></div>
+            <div id="outputView" class="terminal"></div>
+          </div>
+        </div>
+        <ol id="logView" class="log hidden"></ol>
+      </section>
+    </main>
+
+    <!-- Functions panel -->
+    <aside class="ops-panel card">
+      <h2 class="panel-title">Functions</h2>
+      <div id="opsList" class="ops-list"></div>
+      <div id="opDetail" class="op-detail"></div>
+    </aside>
+  </div>
+
+  <!-- Customization drawer -->
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+  <aside id="drawer" class="drawer" aria-label="Customize" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Customize</h2>
+      <button id="closeDrawer" class="icon-btn" aria-label="Close">✕</button>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Theme</span>
+      <div class="seg" data-setting="theme">
+        <button data-value="dark">Dark</button>
+        <button data-value="light">Light</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Accent</span>
+      <div class="swatches" data-setting="accent">
+        <button data-value="blue" style="--sw:#4c8dff" aria-label="Blue"></button>
+        <button data-value="violet" style="--sw:#9b6bff" aria-label="Violet"></button>
+        <button data-value="teal" style="--sw:#14b8a6" aria-label="Teal"></button>
+        <button data-value="amber" style="--sw:#f59e0b" aria-label="Amber"></button>
+        <button data-value="pink" style="--sw:#ec4899" aria-label="Pink"></button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Cell size</span>
+      <div class="seg" data-setting="cell">
+        <button data-value="s">Small</button>
+        <button data-value="m">Medium</button>
+        <button data-value="l">Large</button>
+      </div>
+    </div>
+
+    <div class="setting">
+      <label class="setting-label" for="speedSetting">Animation speed <span id="speedLabel"></span></label>
+      <input id="speedSetting" type="range" min="60" max="1500" step="20" />
+    </div>
+
+    <div class="setting toggles">
+      <label><input type="checkbox" data-setting="autoplay" /> Auto-play steps</label>
+      <label><input type="checkbox" data-setting="showIdx" /> Show indices</label>
+      <label><input type="checkbox" data-setting="showAddr" /> Show memory addresses</label>
+      <label><input type="checkbox" data-setting="showCode" /> Show C++ code preview</label>
+      <label><input type="checkbox" data-setting="showCx" /> Show time complexity</label>
+      <label><input type="checkbox" data-setting="showFacts" /> Show structure facts</label>
+    </div>
+
+    <div class="setting">
+      <span class="setting-label">Random fill</span>
+      <div class="row">
+        <label class="mini">count <input id="randCount" type="number" min="1" max="16" /></label>
+        <label class="mini">max value <input id="randMax" type="number" min="1" max="999" /></label>
+      </div>
+    </div>
+
+    <button id="resetSettings" class="btn ghost">Restore defaults</button>
+  </aside>
+
+  <!-- Optional: the C++ engine compiled to WebAssembly (created by build.ps1). -->
+  <script src="build/ds_core.js" onerror="this.remove()"></script>
+  <script src="js/engine-js.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
